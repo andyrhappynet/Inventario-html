@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard Inventario IT - Filtros Interactivos</title>
-    <!-- Google Charts para gráficos simples -->
+    <title>IT Inventory Dashboard - Interactive Filters</title>
+    <!-- Google Charts for dynamic graphs -->
     <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
     <style>
         * {
@@ -148,20 +148,20 @@
 </head>
 <body>
 <div class="dashboard-container">
-    <h1>📊 Inventario IT Dashboard</h1>
-    <p style="color: #334155;">Filtra por <strong>Estado Final (Final Status)</strong> - El costo acumulado y los gráficos se actualizan dinámicamente.</p>
+    <h1>📊 IT Inventory Dashboard</h1>
+    <p style="color: #334155;">Filter by <strong>Final Status</strong> - Total purchase cost, charts, and table update dynamically.</p>
 
     <div class="filter-bar" id="filter-bar">
-        <!-- Botones generados dinámicamente desde JS -->
+        <!-- Buttons generated dynamically from JS -->
     </div>
 
     <div class="kpi-row">
         <div class="kpi-card total-cost">
-            <div class="kpi-label">💰 Costo de compra acumulado</div>
+            <div class="kpi-label">💰 Total Purchase Cost</div>
             <div class="kpi-value" id="total-cost-val">$0</div>
         </div>
         <div class="kpi-card total-items">
-            <div class="kpi-label">📦 Cantidad de activos</div>
+            <div class="kpi-label">📦 Total Assets</div>
             <div class="kpi-value" id="total-items-val">0</div>
         </div>
     </div>
@@ -173,22 +173,30 @@
     <div class="table-section">
         <table id="inventory-table">
             <thead>
-                <tr><th>Asset Tag</th><th>Model</th><th>Category</th><th>Final Status</th><th>Checked Out To</th><th>Purchase Cost (USD)</th><th>Location</th></tr>
+                <tr>
+                    <th>Asset Tag</th>
+                    <th>Model</th>
+                    <th>Category</th>
+                    <th>Final Status</th>
+                    <th>Checked Out To</th>
+                    <th>Purchase Cost (USD)</th>
+                    <th>Location</th>
+                </tr>
             </thead>
             <tbody id="table-body">
-                <tr><td colspan="7">Cargando datos...</td></tr>
+                <tr><td colspan="7">Loading data...</td></tr>
             </tbody>
         </table>
     </div>
-    <footer>Fuente: DataBase (Inventory 2026) - Los costos en USD.</footer>
+    <footer>Source: Database (Inventory 2026) - Values in USD. Bars display numeric values.</footer>
 </div>
 
 <script>
-    // --------------------------------------------------------------
-    // Datos extraídos de la hoja "DataBase" (muestra representativa)
-    // Incluye registros con distintos Final Status: 'Assigned', 'In Stock', 'Broken/Damaged', etc.
-    // Para tu inventario completo reemplazarías este array con el exporte total.
-    // --------------------------------------------------------------
+    // -----------------------------------------------------------------
+    // Sample inventory data (extracted from "DataBase" sheet)
+    // Includes records with Final Status: 'Assigned', 'In Stock', 'Broken/Damaged'
+    // Replace this array with your full dataset for production use
+    // -----------------------------------------------------------------
     const inventoryData = [
         { assetTag: "242", model: "Lenovo ideapad 320-14ISK", category: "Laptop", finalStatus: "Broken/Damaged", checkedOutTo: "", purchaseCost: 414.15, location: "Peru" },
         { assetTag: "285", model: "LG Screen", category: "Desktop Screen", finalStatus: "Broken/Damaged", checkedOutTo: "", purchaseCost: 102.16, location: "Peru" },
@@ -261,14 +269,14 @@
         { assetTag: "PE-INV00193", model: "LG", category: "Desktop Screen", finalStatus: "Assigned", checkedOutTo: "Alonso Alcedo", purchaseCost: 249.64, location: "Peru" }
     ];
 
-    // Obtener valores únicos de Final Status para los filtros
+    // Get unique Final Status values for filters
     const statusSet = new Set(inventoryData.map(item => item.finalStatus));
     const statusList = Array.from(statusSet).sort();
 
-    // Variables globales
-    let currentFilter = "Todos";
+    // Global variables
+    let currentFilter = "All";
 
-    // Cargar Google Charts y dibujar inicial
+    // Load Google Charts and draw initial chart
     google.charts.load('current', { packages: ['corechart'] });
     google.charts.setOnLoadCallback(() => {
         renderFilters();
@@ -278,13 +286,13 @@
     function renderFilters() {
         const filterBar = document.getElementById('filter-bar');
         filterBar.innerHTML = '';
-        // Botón "Todos"
+        // "All" button
         const allBtn = document.createElement('button');
-        allBtn.textContent = '📋 Todos';
-        allBtn.className = `filter-btn ${currentFilter === 'Todos' ? 'active' : ''}`;
-        allBtn.addEventListener('click', () => { currentFilter = 'Todos'; updateActiveFilter(); applyFilterAndRefresh(); });
+        allBtn.textContent = '📋 All';
+        allBtn.className = `filter-btn ${currentFilter === 'All' ? 'active' : ''}`;
+        allBtn.addEventListener('click', () => { currentFilter = 'All'; updateActiveFilter(); applyFilterAndRefresh(); });
         filterBar.appendChild(allBtn);
-        // Botones por cada estado
+        // Buttons for each status
         statusList.forEach(status => {
             const btn = document.createElement('button');
             btn.textContent = status;
@@ -297,7 +305,7 @@
     function updateActiveFilter() {
         document.querySelectorAll('.filter-btn').forEach(btn => {
             const btnText = btn.textContent.replace('📋 ', '');
-            if ((currentFilter === 'Todos' && btnText === 'Todos') || (btnText === currentFilter)) {
+            if ((currentFilter === 'All' && btnText === 'All') || (btnText === currentFilter)) {
                 btn.classList.add('active');
             } else {
                 btn.classList.remove('active');
@@ -306,19 +314,19 @@
     }
 
     function applyFilterAndRefresh() {
-        const filtered = currentFilter === 'Todos' ? inventoryData : inventoryData.filter(item => item.finalStatus === currentFilter);
+        const filtered = currentFilter === 'All' ? inventoryData : inventoryData.filter(item => item.finalStatus === currentFilter);
         
-        // Calcular costo total y cantidad
+        // Calculate total cost and quantity
         const totalCost = filtered.reduce((sum, item) => sum + (typeof item.purchaseCost === 'number' ? item.purchaseCost : 0), 0);
         const totalItems = filtered.length;
         
         document.getElementById('total-cost-val').innerText = `$${totalCost.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
         document.getElementById('total-items-val').innerText = totalItems;
         
-        // Actualizar tabla
+        // Update table
         const tbody = document.getElementById('table-body');
         if (filtered.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="7">No hay registros con este filtro.</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="7">No records match this filter.</td></tr>';
         } else {
             tbody.innerHTML = filtered.map(item => `
                 <tr>
@@ -333,7 +341,7 @@
             `).join('');
         }
         
-        // Gráfico: Agrupar por categoría
+        // Chart: Group by category and show values on bars
         const categoryMap = new Map();
         filtered.forEach(item => {
             const cat = item.category;
@@ -341,20 +349,42 @@
             categoryMap.set(cat, (categoryMap.get(cat) || 0) + cost);
         });
         
-        const chartData = [['Categoría', 'Costo Acumulado (USD)']];
+        const chartData = [['Category', 'Accumulated Cost (USD)', { role: 'annotation', type: 'string' }]];
         for (let [cat, cost] of categoryMap.entries()) {
-            chartData.push([cat, cost]);
+            const formattedCost = `$${cost.toFixed(2)}`;
+            chartData.push([cat, cost, formattedCost]);
         }
         
         const dataTable = google.visualization.arrayToDataTable(chartData);
+        
+        // Custom options with data labels (annotations) on bars
         const options = {
-            title: `💰 Costo acumulado por categoría - Filtro: ${currentFilter}`,
+            title: `💰 Accumulated Cost by Category - Filter: ${currentFilter}`,
             backgroundColor: '#f8fafc',
             colors: ['#3b82f6'],
             legend: { position: 'top' },
             bar: { groupWidth: '70%' },
-            chartArea: { width: '70%', height: '70%' }
+            chartArea: { width: '65%', height: '70%' },
+            annotations: {
+                alwaysOutside: true,
+                textStyle: {
+                    fontSize: 11,
+                    color: '#1e293b',
+                    bold: true
+                }
+            },
+            vAxis: {
+                title: 'Cost (USD)',
+                format: 'currency',
+                minValue: 0
+            },
+            hAxis: {
+                title: 'Category',
+                slantedText: true,
+                slantedTextAngle: 30
+            }
         };
+        
         const chart = new google.visualization.BarChart(document.getElementById('chart-category'));
         chart.draw(dataTable, options);
     }
